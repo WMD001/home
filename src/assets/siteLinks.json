@@ -13,5 +13,10 @@
     "icon": "Comment",
     "name": "说说",
     "link": "https://issay.wmd001.top/"
+  },
+  {
+    "icon": "Github",
+    "name": "代码年报",
+    "link": "https://code-of-year.wmd001.top/"
   }
 ]
