@@ -29,7 +29,6 @@ import { Error } from "@icon-park/vue-next";
 
 const store = mainStore();
 const bgUrl = ref(null);
-const imgTimeout = ref(null);
 const loadTimeout = ref(null);
 const fallbackUsed = ref(false);
 const emit = defineEmits(["loadComplete"]);
@@ -56,12 +55,7 @@ const changeBg = (type) => {
 // 图片加载完成
 const imgLoadComplete = () => {
   clearTimeout(loadTimeout.value);
-  imgTimeout.value = setTimeout(
-    () => {
-      store.setImgLoadStatus(true);
-    },
-    Math.floor(Math.random() * (600 - 300 + 1)) + 300,
-  );
+  store.setImgLoadStatus(true);
 };
 
 // 图片动画完成
@@ -108,7 +102,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(imgTimeout.value);
   clearTimeout(loadTimeout.value);
 });
 </script>
@@ -140,7 +133,7 @@ onBeforeUnmount(() => {
       filter 0.3s,
       transform 0.3s;
     animation: fade-blur-in 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    animation-delay: 0.45s;
+    animation-delay: 0.1s;
   }
   .gray {
     opacity: 1;
