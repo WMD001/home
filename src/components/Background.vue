@@ -6,7 +6,7 @@
       class="bg"
       alt="cover"
       @load="imgLoadComplete"
-      @error.once="imgLoadError"
+      @error="imgLoadError"
       @animationend="imgAnimationEnd"
     />
     <div :class="store.backgroundShow ? 'gray hidden' : 'gray'" />
@@ -30,16 +30,20 @@ import { Error } from "@icon-park/vue-next";
 const store = mainStore();
 const bgUrl = ref(null);
 const imgTimeout = ref(null);
+const loadTimeout = ref(null);
+const fallbackUsed = ref(false);
 const emit = defineEmits(["loadComplete"]);
 
 // 壁纸随机数
 // 请依据文件夹内的图片个数修改 Math.random() 后面的第一个数字
 const bgRandom = Math.floor(Math.random() * 10 + 1);
+const defaultBg = `/images/background${bgRandom}.jpg`;
 
 // 更换壁纸链接
 const changeBg = (type) => {
+  fallbackUsed.value = false;
   if (type == 0) {
-    bgUrl.value = `/images/background${bgRandom}.jpg`;
+    bgUrl.value = defaultBg;
   } else if (type == 1) {
     bgUrl.value = "https://api.dujin.org/bing/1920.php";
   } else if (type == 2) {
@@ -51,6 +55,7 @@ const changeBg = (type) => {
 
 // 图片加载完成
 const imgLoadComplete = () => {
+  clearTimeout(loadTimeout.value);
   imgTimeout.value = setTimeout(
     () => {
       store.setImgLoadStatus(true);
@@ -67,6 +72,13 @@ const imgAnimationEnd = () => {
 
 // 图片显示失败
 const imgLoadError = () => {
+  // 兜底壁纸也失败时直接放行，否则整站会一直卡在加载遮罩
+  if (fallbackUsed.value || bgUrl.value === defaultBg) {
+    clearTimeout(loadTimeout.value);
+    store.setImgLoadStatus(true);
+    return;
+  }
+  fallbackUsed.value = true;
   console.error("壁纸加载失败：", bgUrl.value);
   ElMessage({
     message: "壁纸加载失败，已临时切换回默认",
@@ -75,7 +87,7 @@ const imgLoadError = () => {
       fill: "#efefef",
     }),
   });
-  bgUrl.value = `/images/background${bgRandom}.jpg`;
+  bgUrl.value = defaultBg;
 };
 
 // 监听壁纸切换
@@ -89,10 +101,15 @@ watch(
 onMounted(() => {
   // 加载壁纸
   changeBg(store.coverType);
+  // 第三方壁纸接口可能长时间不返回 load/error，超时后放行页面
+  loadTimeout.value = setTimeout(() => {
+    store.setImgLoadStatus(true);
+  }, 8000);
 });
 
 onBeforeUnmount(() => {
   clearTimeout(imgTimeout.value);
+  clearTimeout(loadTimeout.value);
 });
 </script>
 

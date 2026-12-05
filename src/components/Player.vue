@@ -86,25 +86,25 @@ const listHeight = computed(() => {
 // 初始化播放器
 onMounted(() => {
   nextTick(() => {
-    try {
-      getPlayerList(props.songServer, props.songType, props.songId).then((res) => {
+    getPlayerList(props.songServer, props.songType, props.songId)
+      .then((res) => {
         // 更改播放器加载状态
         store.musicIsOk = true;
         // 生成歌单
         playList.value = res;
+      })
+      .catch((err) => {
+        console.error(err);
+        store.musicIsOk = false;
+        ElMessage({
+          message: "播放器加载失败",
+          grouping: true,
+          icon: h(PlayWrong, {
+            theme: "filled",
+            fill: "#efefef",
+          }),
+        });
       });
-    } catch (err) {
-      console.error(err);
-      store.musicIsOk = false;
-      ElMessage({
-        message: "播放器加载失败",
-        grouping: true,
-        icon: h(PlayWrong, {
-          theme: "filled",
-          fill: "#efefef",
-        }),
-      });
-    }
   });
 });
 

@@ -98,6 +98,7 @@ const playerData = reactive({
 
 // 开启播放列表
 const openMusicList = () => {
+  if (!playerRef.value) return;
   musicListShow.value = true;
   playerRef.value.toggleList();
 };
@@ -105,17 +106,17 @@ const openMusicList = () => {
 // 关闭播放列表
 const closeMusicList = () => {
   musicListShow.value = false;
-  playerRef.value.toggleList();
+  playerRef.value?.toggleList();
 };
 
 // 音乐播放暂停
 const changePlayState = () => {
-  playerRef.value.playToggle();
+  playerRef.value?.playToggle();
 };
 
 // 音乐上下曲
 const changeMusicIndex = (type) => {
-  playerRef.value.changeSong(type);
+  playerRef.value?.changeSong(type);
 };
 
 onMounted(() => {
@@ -137,7 +138,7 @@ watch(
   () => volumeNum.value,
   (value) => {
     store.musicVolume = value;
-    playerRef.value.changeVolume(store.musicVolume);
+    playerRef.value?.changeVolume(store.musicVolume);
   },
 );
 </script>
